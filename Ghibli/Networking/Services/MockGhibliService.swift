@@ -42,4 +42,9 @@ struct MockGhibliService: GhibliService {
         let sampleData = try! loadSampleData()
         return sampleData.films.first!
     }
+    
+    func fetchFilms() -> [Film] {
+        let sampleData = try! loadSampleData()
+        return sampleData.films
+    }
 }

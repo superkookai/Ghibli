@@ -1,0 +1,20 @@
+//
+//  MockFavoriteStorage.swift
+//  Ghibli
+//
+//  Created by Weerawut Chaiyasomboon on 26/10/2568.
+//
+
+import Foundation
+
+struct MockFavoriteStorage: FavoriteStorage {
+    func load() -> Set<String> {
+        ["2baf70d1-42bb-4437-b551-e5fed5a87abe"]
+    }
+    
+    func save(favoriteIDs: Set<String>) {
+        
+    }
+    
+    
+}

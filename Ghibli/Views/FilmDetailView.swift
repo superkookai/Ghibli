@@ -9,6 +9,7 @@ import SwiftUI
 
 struct FilmDetailView: View {
     let film: Film
+    let favoriteVM: FavoriteViewModel
     
     @State private var filmDetailVM = FilmDetailViewModel()
     
@@ -46,13 +47,21 @@ struct FilmDetailView: View {
                 .padding()
             }
         }
-        .ignoresSafeArea()
+        .ignoresSafeArea(edges: .top)
+        .toolbar(content: {
+            FavoriteButton(filmID: film.id, favoriteVM: favoriteVM)
+        })
         .task {
             await filmDetailVM.fetch(for: film)
         }
     }
 }
 
+
+
 #Preview {
-    FilmDetailView(film: Film.example)
+    NavigationStack {
+        let favoriteVM = FavoriteViewModel(service: MockFavoriteStorage())
+        FilmDetailView(film: Film.example, favoriteVM: favoriteVM)
+    }
 }
