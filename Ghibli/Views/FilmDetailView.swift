@@ -39,7 +39,7 @@ struct FilmDetailView: View {
                         ForEach(people) { person in
                             Text(person.name)
                         }
-                    case .error(let error):
+                    case .failed(let error):
                         Text(error)
                             .foregroundStyle(.pink)
                     }

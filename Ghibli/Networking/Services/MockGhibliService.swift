@@ -37,6 +37,13 @@ struct MockGhibliService: GhibliService {
         return sampleData.people.first!
     }
     
+    func searchFilm(for searchTerm: String) async throws -> [Film] {
+        let allFilms = try await fetchFilms()
+        return allFilms.filter {
+            $0.title.localizedStandardContains(searchTerm)
+        }
+    }
+    
     //MARK: - Test/Preview
     func fetchFilm() -> Film {
         let sampleData = try! loadSampleData()

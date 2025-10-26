@@ -10,13 +10,7 @@ import Playgrounds
 
 @Observable
 class FilmDetailViewModel {
-    enum State: Equatable {
-        case idle
-        case loading
-        case loaded([Person])
-        case error(String)
-    }
-    var state: State = .idle
+    var state: LoadingState<[Person]> = .idle
     
     private let service: GhibliService
     init(service: GhibliService = DefaultGhibliService()){
@@ -24,8 +18,8 @@ class FilmDetailViewModel {
     }
  
     func fetch(for film: Film) async {
-        guard state != .loading else { return }
-        state = .loading
+        guard !state.isLoading else { return }
+        self.state = .loading
         var loadedPeople: [Person] = []
         do {
             try await withThrowingTaskGroup(of: Person.self) { group in
@@ -41,9 +35,9 @@ class FilmDetailViewModel {
             }
             state = .loaded(loadedPeople)
         }catch let error as APIError {
-            self.state = .error(error.errorDescription ?? "Unknown Error")
+            self.state = .failed(error.errorDescription ?? "Unknown Error")
         } catch {
-            self.state = .error("Unknown Error")
+            self.state = .failed("Unknown Error")
         }
     }
 }
@@ -64,7 +58,7 @@ class FilmDetailViewModel {
         for person in people {
             print(person.name)
         }
-    case .error(let error):
+    case .failed(let error):
         print("Error: \(error)")
     }
 }

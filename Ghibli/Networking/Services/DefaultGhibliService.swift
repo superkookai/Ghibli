@@ -31,4 +31,11 @@ struct DefaultGhibliService: GhibliService {
         let urlSting = "https://ghibliapi.vercel.app/films"
         return  try await fetch(from: urlSting, type: [Film].self)
     }
+    
+    func searchFilm(for searchTerm: String) async throws -> [Film] {
+        let allFilms = try await fetchFilms()
+        return allFilms.filter { 
+            $0.title.localizedStandardContains(searchTerm)
+        }
+    }
 }

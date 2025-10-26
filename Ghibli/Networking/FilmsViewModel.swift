@@ -10,13 +10,7 @@ import Observation
 
 @Observable
 class FilmsViewModel {
-    enum State: Equatable {
-        case idle
-        case loading
-        case loaded([Film])
-        case error(String)
-    }
-    var state: State = .idle
+    var state: LoadingState<[Film]> = .idle
     
     private let service: GhibliService
     init(service: GhibliService = DefaultGhibliService()) {
@@ -24,15 +18,15 @@ class FilmsViewModel {
     }
     
     func fetch() async {
-        guard state == .idle else { return }
+        guard !state.isLoading || state.error != nil else { return }
         self.state = .loading
         do {
             let films = try await service.fetchFilms()
             self.state = .loaded(films)
         } catch let error as APIError {
-            self.state = .error(error.errorDescription ?? "Unknown Error")
+            self.state = .failed(error.errorDescription ?? "Unknown Error")
         } catch {
-            self.state = .error("Unknown Error")
+            self.state = .failed(error.localizedDescription)
         }
     }
     

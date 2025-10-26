@@ -26,11 +26,12 @@ struct ContentView: View {
             }
             
             Tab(role: .search) {
-                SearchView()
+                SearchView(favoriteVM: favoriteVM)
             }
         }
         .task {
             favoriteVM.load()
+            await filmsVM.fetch()
         }
     }
 }

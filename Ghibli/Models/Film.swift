@@ -40,14 +40,14 @@ struct Film: Codable, Identifiable, Equatable, Hashable {
 }
 
 
-#Playground {
-    let url = URL(string: "https://ghibliapi.vercel.app/films")!
-    
-    do {
-        let (data,response) = try await URLSession.shared.data(from: url)
-        let decoded = try JSONDecoder().decode([Film].self, from: data)
-    } catch {
-        print("DEBUG: Error")
-    }
-    
-}
+//#Playground {
+//    let url = URL(string: "https://ghibliapi.vercel.app/films")!
+//    
+//    do {
+//        let (data,response) = try await URLSession.shared.data(from: url)
+//        let decoded = try JSONDecoder().decode([Film].self, from: data)
+//    } catch {
+//        print("DEBUG: Error")
+//    }
+//    
+//}

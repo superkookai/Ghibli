@@ -23,15 +23,12 @@ struct FilmsView: View {
                     }
                 case .loaded(let films):
                     FilmListView(films: films, favoriteVM: favoriteVM)
-                case .error(let error):
+                case .failed(let error):
                     Text(error)
                         .foregroundStyle(.pink)
                 }
             }
             .navigationTitle("Ghibli Movies")
-        }
-        .task {
-            await filmsVM.fetch()
         }
     }
 }
@@ -40,4 +37,7 @@ struct FilmsView: View {
     let filmsVM = FilmsViewModel(service: MockGhibliService())
     let favoriteVM = FavoriteViewModel(service: MockFavoriteStorage())
     FilmsView(filmsVM: filmsVM, favoriteVM: favoriteVM)
+        .task {
+            await filmsVM.fetch()
+        }
 }
