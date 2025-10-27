@@ -10,10 +10,13 @@ import Testing
 @testable import Ghibli
 
 struct GhibliTests {
-    struct MockGhibliService: GhibliService {
+    actor MockGhibliService: GhibliService {
         let mockFilms: [Film]
         let shouldThrowError: Bool
         let fetchDelay: Duration
+        
+        var fetchCallCount = 0
+        var lastSearchQuery: String? = nil
         
         init(mockFilms: [Film], shouldThrowError: Bool = false, fetchDelay: Duration = .zero) {
             self.mockFilms = mockFilms
@@ -33,6 +36,9 @@ struct GhibliTests {
         }
         
         func searchFilm(for searchTerm: String) async throws -> [Film] {
+            self.fetchCallCount += 1
+            self.lastSearchQuery = searchTerm
+            
             if shouldThrowError {
                 throw APIError.networkError(NSError(domain: "Test", code: -1))
             }
@@ -45,8 +51,8 @@ struct GhibliTests {
                 return mockFilms
             }
             
-            return mockFilms.filter {
-                $0.title.localizedStandardContains(searchTerm)
+            return mockFilms.filter { @MainActor film in
+                film.title.localizedStandardContains(searchTerm)
             }
         }
         
@@ -150,6 +156,15 @@ struct GhibliTests {
         task.cancel()
         
         await task.value
+        
+        let fetchCallCount = await service.fetchCallCount
+        #expect(fetchCallCount == 1)
+        
+       
+        let lastSearchQuery = await service.lastSearchQuery
+        #expect(lastSearchQuery == "Totoro")
+        
+        #expect(viewModel.state == .idle)
     }
 
 }
